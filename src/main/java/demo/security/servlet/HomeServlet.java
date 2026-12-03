@@ -20,7 +20,8 @@ public class HomeServlet extends HttpServlet {
 
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) throws ServletException, IOException {
-        String name = encodeHtml(request.getParameter("name").trim());
+        String raw = request.getParameter("name");
+        String name = encodeHtml(raw == null ? "" : raw.trim());
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
         out.print("<h2>Hello "+name+ "</h2>");
