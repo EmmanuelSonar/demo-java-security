@@ -28,9 +28,18 @@ public class UserServlet extends HttpServlet {
             });
             out.close();
         } catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "An internal error occurred.");
+            log("Failed to look up users", e);
+            sendErrorSafely(response, "An internal error occurred.");
         }
 
+    }
+
+    private void sendErrorSafely(HttpServletResponse response, String message) {
+        try {
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, message);
+        } catch (IOException e) {
+            log("Failed to send error response", e);
+        }
     }
 
     private SessionHeader getSessionHeader(HttpServletRequest request) {
@@ -62,7 +71,8 @@ public class UserServlet extends HttpServlet {
             });
             out.close();
         } catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "An internal error occurred");
+            log("Failed to look up users for session", e);
+            sendErrorSafely(response, "An internal error occurred");
         }
     }
 }

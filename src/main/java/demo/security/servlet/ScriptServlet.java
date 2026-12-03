@@ -18,7 +18,16 @@ public class ScriptServlet extends HttpServlet {
         try {
             Utils.executeJs(data);
         } catch (ScriptException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "An error occurred while processing the script.");
+            log("Failed to execute script", e);
+            sendErrorSafely(response, "An error occurred while processing the script.");
+        }
+    }
+
+    private void sendErrorSafely(HttpServletResponse response, String message) {
+        try {
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, message);
+        } catch (IOException e) {
+            log("Failed to send error response", e);
         }
     }
 }

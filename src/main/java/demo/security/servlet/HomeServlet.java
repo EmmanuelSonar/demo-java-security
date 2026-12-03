@@ -2,7 +2,6 @@ package demo.security.servlet;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -18,26 +17,34 @@ public class HomeServlet extends HttpServlet {
     }
 
 
+    @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) {
-        try {
-            String name = request.getParameter("name").trim();
-            response.setContentType("text/html");
-            PrintWriter out = response.getWriter();
-            out.print("<h2>Hello "+name+ "</h2>");
-            out.close();
-        } catch (Exception e) {
+        String name = request.getParameter("name");
+        if (name == null) {
+            sendErrorSafely(response, HttpServletResponse.SC_BAD_REQUEST, "Missing name");
+            return;
+        }
+        response.setContentType("text/html");
+        try (PrintWriter out = response.getWriter()) {
+            out.print("<h2>Hello "+name.trim()+ "</h2>");
+        } catch (IOException e) {
+            log("Failed to write greeting response", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
 
+    @Override
     protected void doPost(HttpServletRequest request,
-                          HttpServletResponse response) throws ServletException, IOException {
-        // TODO Auto-generated method stub
+                          HttpServletResponse response) {
+        doGet(request, response);
+    }
+
+    private void sendErrorSafely(HttpServletResponse response, int status, String message) {
         try {
-            doGet(request, response);
-        } catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "An internal error occurred");
+            response.sendError(status, message);
+        } catch (IOException e) {
+            log("Failed to send error response", e);
         }
     }
 
