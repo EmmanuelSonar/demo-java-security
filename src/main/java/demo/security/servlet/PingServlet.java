@@ -15,6 +15,7 @@ public class PingServlet extends HttpServlet {
             response.setContentType("text/plain");
             response.getWriter().print("pong");
         } catch (IOException e) {
+            getServletContext().log("Failed to write ping response", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
