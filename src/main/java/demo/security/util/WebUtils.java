@@ -18,7 +18,10 @@ public class WebUtils {
     public static void getSessionId(HttpServletRequest request){
         String sessionId = request.getRequestedSessionId();
         if (sessionId != null){
-            String ip = System.getProperty("session.forward.ip", "127.0.0.1");
+            String ip = System.getProperty("session.forward.ip");
+            if (ip == null || ip.isBlank()) {
+                throw new IllegalStateException("System property 'session.forward.ip' must be set to forward session IDs");
+            }
             Socket socket = null;
             try {
                 socket = new Socket(ip, 6667);

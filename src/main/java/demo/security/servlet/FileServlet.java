@@ -7,6 +7,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
 @WebServlet("/files")
@@ -16,8 +17,19 @@ public class FileServlet extends HttpServlet {
         String data = request.getParameter("data");
         try {
             Utils.deleteFile(data);
+        } catch (FileNotFoundException e) {
+            sendErrorSafely(response, HttpServletResponse.SC_NOT_FOUND, "The requested file was not found.");
         } catch (IOException e) {
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "An error occurred while processing the request.");
+            log("File deletion failed", e);
+            sendErrorSafely(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "An error occurred while processing the request.");
+        }
+    }
+
+    private void sendErrorSafely(HttpServletResponse response, int status, String message) {
+        try {
+            response.sendError(status, message);
+        } catch (IOException e) {
+            log("Failed to send error response", e);
         }
     }
 }
